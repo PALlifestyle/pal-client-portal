@@ -1,0 +1,21 @@
+
+/* ===== v332 SPEED stage 2: last answers kept on the phone for 5 minutes, shown at once while a fresh copy loads; cleared on save and logout. v331 SPEED: short memory for sheet reads (60 s). Same request again = answered at once; two screens asking together = one download; any save clears the memory ===== */
+(function(){try{if(window.__palFc)return;const F=window.fetch.bind(window);const TTL=60000;const M=new Map();let gen=0;const PTTL=300000,PFX='palFc2|';function pkey(k){let h=5381;for(let i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))|0;return PFX+(h>>>0).toString(36)+k.length;}
+ function pclear(){try{Object.keys(localStorage).forEach(x=>{if(x.indexOf(PFX)===0)localStorage.removeItem(x);});}catch(e){}}
+ function save(pk,x){if(x.body.length>400000)return;try{localStorage.setItem(pk,JSON.stringify({t:Date.now(),body:x.body,ct:x.ct}));}catch(e){pclear();}}
+ function bg(k,u,o,pk){if(M.has(k))return;const g=gen;const p=F(u,o).then(async r=>{const body=await r.text();const x={body,status:r.status,ct:r.headers.get('Content-Type')||'text/plain'};const bad=!r.ok||/"auth"\s*:\s*false|"success"\s*:\s*false/.test(body.slice(0,300));if((bad||g!==gen)&&M.get(k)===E)M.delete(k);else if(!bad)save(pk,x);return x;});const E={t:Date.now(),p};M.set(k,E);p.catch(()=>{if(M.get(k)===E)M.delete(k);});}
+ window.__palFc={M,stats:{hit:0,miss:0,clear:0,disk:0},pclear,clear(){gen++;M.clear();pclear();this.stats.clear++;}};
+ window.addEventListener('load',()=>{try{const lo=window.logout;if(typeof lo==='function'&&!lo.__fc){const w=function(){try{window.__palFc.clear();}catch(e){}return lo.apply(this,arguments);};w.__fc=1;window.logout=w;}}catch(e){}});
+ const READ_ACT=/^(read|supplyList|dayList|xeroStatus|refPending|refInfo|linenList|refVouchers|projShareHomeReadMany|projShareHomeConsentAll|projShareHomeConsentMine|supplyAct|get[A-Z][A-Za-z]*|[a-z]+List)$/,READ_OP=/^(list|get|props|propMap)$/,WRITE=/add|update|save|set|del|remove|send|create|approve|paid|mark|cancel|confirm|submit|upload|import|notify|post|log|start|stop|finish|write|reject|resolve|clear|reset|sync|pay|book|move|edit|new|archive|sign|accept/i;
+ function keyOf(u,o){u=String(u||'');const m=String((o&&o.method)||'GET').toUpperCase();
+  if(m==='GET'&&(u.indexOf('/gviz/tq')>=0||(u.indexOf('script.google.com')>=0&&/[?&]action=get/.test(u))))return 'G|'+u.replace(/([?&])t=\d+&?/,'$1').replace(/[?&]$/,'');
+  if(m==='POST'&&u.indexOf('script.google.com')>=0){let b=null;try{b=JSON.parse(String(o.body||''));}catch(e){}if(!b)return 'W';const ac=String(b.action||''),op=String(b.op||''),md=String(b.mode||'');if(b.row||b.rows||b.updates)return 'W';if(ac==='supplyAct'&&b.act==='maintScan'){const RV=['get','list','summary','me','invList','preview'];const ks=Object.keys(b).filter(x=>['action','act','token','clientId','cid','id','month','staffId'].indexOf(x)<0);if(ks.some(x=>RV.indexOf(b[x])>=0)&&!ks.some(x=>['text','row','updates','item','data','photo','b64','note','comment'].indexOf(x)>=0))return 'P|'+u+'|'+o.body;return null;}if(READ_ACT.test(ac)&&(!op||READ_OP.test(op))&&!md)return 'P|'+u+'|'+o.body;if(WRITE.test(ac)||WRITE.test(op)||WRITE.test(md))return 'W';return null;}
+  return null;}
+ window.fetch=function(u,o){let k=null;try{k=keyOf(typeof u==='string'?u:(u&&u.url),o);}catch(e){}if(!k)return F(u,o);
+  if(k==='W'){window.__palFc.clear();return F(u,o);}
+  const now=Date.now();const c=M.get(k);if(c&&now-c.t<TTL){window.__palFc.stats.hit++;return c.p.then(x=>new Response(x.body,{status:x.status,headers:{'Content-Type':x.ct}}));}
+  const pk=pkey(k);if(!c){try{const raw=localStorage.getItem(pk);if(raw){const x=JSON.parse(raw);if(x&&now-x.t<PTTL){window.__palFc.stats.disk++;bg(k,u,o,pk);return Promise.resolve(new Response(x.body,{status:200,headers:{'Content-Type':x.ct}}));}}}catch(e){}}
+  window.__palFc.stats.miss++;const g=gen;const p=F(u,o).then(async r=>{const body=await r.text();const x={body,status:r.status,ct:r.headers.get('Content-Type')||'text/plain'};const bad=!r.ok||/"auth"\s*:\s*false|"success"\s*:\s*false/.test(body.slice(0,300));if((bad||g!==gen)&&M.get(k)===E)M.delete(k);else if(!bad)save(pk,x);return x;});
+  const E={t:now,p};M.set(k,E);p.catch(()=>{if(M.get(k)===E)M.delete(k);});
+  return p.then(x=>new Response(x.body,{status:x.status,headers:{'Content-Type':x.ct}}));};
+}catch(e){}})();
