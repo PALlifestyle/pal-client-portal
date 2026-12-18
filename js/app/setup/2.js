@@ -1,9 +1,16 @@
-/* PAL app · 22-setup.js · setup code that runs at load, in the original order
-   Sections: start (core: constants, login, dashboards) ... v200 My Home: one link per person, receipt compared with the
-   Part of the former js/part02.js; load order matters (see index.html). */
+/* PAL app · setup 2 of 5: runs when the app opens, in this exact order (setup/1 to setup/5) */
 
-/* ===== start (core: constants, login, dashboards) ===== */
+/* ===== start ===== */
 
+try{const _invToShopSd=invToShop;invToShop=async function(){try{await sdLoad();}catch(e){}return _invToShopSd.apply(this,arguments);};}catch(e){}
+ try{const _shBlockDuo=shBlock;shBlock=function(items,staff,showClient,open){let h=_shBlockDuo.apply(this,arguments);try{if(open&&items&&items[0]){const cid=items[0].clientId;const st=staff?'true':'false';const btn=(ic,l,fn)=>`<button type="button" onclick="${fn}('${cid}',${st})" style="flex:1;min-width:0;padding:0.85rem 0.5rem;background:#1A1A1A;color:#D4A574;border:none;font-family:inherit;font-size:0.68rem;letter-spacing:0.12em;cursor:pointer;line-height:1.4;"><span style="font-size:1.25rem;display:block;margin-bottom:0.2rem;">${ic}</span>${l}</button>`;const duo=`<div class="shDuo" style="display:flex;gap:0.5rem;margin:0.7rem 0 0.2rem;">${btn('&#128247;','SHOP WITH PHOTOS','shDuoPhotos')}${btn('&#129534;','SCAN RECEIPT','shDuoReceipt')}</div><div style="font-size:0.68rem;color:#8a8a8a;margin-bottom:0.3rem;">Photos: snap each product as you buy it. Receipt: scan the receipt once you finish. Both update the inventory and the costs.</div>`;const i=h.lastIndexOf('</div>');h=i>0?h.slice(0,i)+duo+h.slice(i):h+duo;}}catch(e){}return h;};}catch(e){}
+try{const _spAddFormPk=spAddForm;spAddForm=function(cid){_spAddFormPk.apply(this,arguments);try{const f=document.getElementById('spForm'+(cid||'All'));const u=f&&f.querySelector('#spfUnit');if(u&&!f.querySelector('#spfPack')){const d=document.createElement('div');d.id='spfPackW';d.style.cssText='display:none;margin-top:0.4rem;';d.innerHTML='<input id="spfPack" type="number" min="1" step="1" placeholder="Units per pack (e.g. 4 rolls), used to update the inventory in units">';(u.parentElement||u).after(d);const sync=()=>{d.style.display=['pack','box','bag'].indexOf(u.value)>=0?'block':'none';};u.addEventListener('change',sync);sync();}}catch(e){}};}catch(e){}
+try{const _spAddSavePk=spAddSave;spAddSave=async function(cid){const v=id=>(document.getElementById(id)?.value||'').trim();const c=cid||v('spfClient'),item=v('spfItem'),pk=parseFloat(v('spfPack'))||0,unit=v('spfUnit');const r=await _spAddSavePk.apply(this,arguments);try{if(c&&item&&pk>1&&['pack','box','bag'].indexOf(unit)>=0){await sdLoad(true);await invLoad();const t=invItems(c).find(x=>invNorm(x.item)===invNorm(item));const name=t?t.item:item;const d=sdGet(c,name);sdSave(c,name,{desc:d.desc||'',level:d.level||'',mode:d.mode||(t&&t.unit)||'unit',pack:String(pk),price:d.price||'',loc:d.loc||''});}}catch(e){}return r;};}catch(e){}
+ let slPri={},slPriLocal={},slCid='',slStaffV=false,slF='open',slCat='all',slQ='',slSortV='',slEditV=null,slItems=[];
+const SL_OPEN=['Requested','Sent','Approved'];const SL_PC={High:'#c0392b',Normal:'#6b6b6b',Low:'#8a8a8a'};
+try{const _spAddSavePri=spAddSave;spAddSave=async function(cid){const c=cid||(document.getElementById('spfClient')?.value||'').trim();const item=(document.getElementById('spfItem')?.value||'').trim();const pri=(document.getElementById('spfPri')?.value||'Normal');const before=new Set((spItems||[]).map(x=>String(x.id)));const r=await _spAddSavePri.apply(this,arguments);try{if(pri!=='Normal'){const n=(spItems||[]).filter(x=>x.clientId===c&&!before.has(String(x.id))&&invNorm(x.item)===invNorm(item));if(n.length)slPriSet(String(n[n.length-1].id),pri);}}catch(e){}return r;};}catch(e){}
+try{const _spAddFormPri=spAddForm;spAddForm=function(cid){_spAddFormPri.apply(this,arguments);try{const f=document.getElementById('spForm'+(cid||'All'));const it=f&&f.querySelector('#spfCat');if(it&&!f.querySelector('#spfPri')){const s=document.createElement('select');s.id='spfPri';s.innerHTML='<option value="Normal">Priority: Normal</option><option value="High">Priority: High</option><option value="Low">Priority: Low</option>';it.before(s);}}catch(e){}};}catch(e){}
+setInterval(()=>{try{const c=(typeof wnCid==='function'&&wnCid())||'';const box=document.getElementById('spClient');if(c&&box&&box.firstElementChild&&!box.querySelector('#sltOpenC')){const b=document.createElement('button');b.id='sltOpenC';b.type='button';b.className='about-link-btn';b.style.cssText='display:block;margin:0 1rem 1rem;font-size:0.7rem;';b.innerHTML='&#128203; VIEW SHOPPING LIST TABLE';b.onclick=()=>slShow(c,false);box.appendChild(b);}if(String((typeof meId==='function'&&meId())||'').startsWith('STAFF')){const d=document.getElementById('spDash');if(d&&!d.querySelector('#sltBar')){const al=typeof staffAllowed==='function'?staffAllowed():null;const cids=Object.keys(CLIENT_NAMES||{}).filter(x=>!x.startsWith('STAFF')&&(!al||al.includes(x))).sort((a,b)=>String(CLIENT_NAMES[a]).localeCompare(String(CLIENT_NAMES[b])));if(cids.length){const bar=document.createElement('div');bar.id='sltBar';bar.style.cssText='display:flex;gap:0.4rem;align-items:center;margin:0 1rem 0.8rem;';bar.innerHTML='<select id="sltCli" style="flex:1;padding:0.5rem;border:1px solid #D9D3C7;font-family:inherit;font-size:0.8rem;background:#fff;">'+cids.map(x=>'<option value="'+x+'">'+wnEsc(CLIENT_NAMES[x]||x)+'</option>').join('')+'</select><button type="button" class="btn btn-sm" style="width:auto;margin:0;" onclick="slShow(document.getElementById(&#39;sltCli&#39;).value,true)">&#128203; TABLE</button>';const t=d.querySelector('.section-title');if(t)t.after(bar);else d.prepend(bar);}}}}catch(e){}},1500);
 setInterval(()=>{try{const me=String((typeof meId==='function'&&meId())||'');
 if(me.startsWith('STAFF')){const d=document.getElementById('spDash');if(d&&!d.querySelector('#mttBar2')){const t=mtTitleIn(d);const cids=mtCids();if(t&&cids.length){const bar=document.createElement('div');bar.id='mttBar2';bar.style.cssText='display:flex;gap:0.4rem;align-items:center;margin:0 1rem 0.8rem;';if(!t.classList.contains('svcTO'))bar.classList.add('svcHid');bar.innerHTML='<select id="mttCli2" style="flex:1;padding:0.5rem;border:1px solid #D9D3C7;font-family:inherit;font-size:0.8rem;background:#fff;">'+cids.map(x=>'<option value="'+x+'">'+wnEsc(CLIENT_NAMES[x]||x)+'</option>').join('')+'</select><button type="button" class="btn btn-sm" style="width:auto;margin:0;" onclick="mtShowT(document.getElementById(&#39;mttCli2&#39;).value,true)">&#128203; MAINTENANCE TABLE</button>';t.after(bar);}}}
 else if(me){const box=document.getElementById('spClient');if(box&&box.firstElementChild&&!box.querySelector('#mttOpenC2')){const b=document.createElement('button');b.id='mttOpenC2';b.type='button';b.className='about-link-btn';b.style.cssText='display:block;margin:0 1rem 1rem;font-size:0.7rem;';b.innerHTML='&#128203; VIEW MAINTENANCE TABLE';b.onclick=()=>mtShowT(me,false);const t=mtTitleIn(box);if(t){if(!t.classList.contains('svcTO')&&t.nextElementSibling&&t.nextElementSibling.classList.contains('svcHid'))b.classList.add('svcHid');t.after(b);}else box.appendChild(b);}}
@@ -306,7 +313,6 @@ const MP_SST=['To do','In progress','Waiting','Done'];
 
 
 var mpTwP='';
-setInterval(()=>{try{const m=document.getElementById('mpModal');if(!m||m.style.display==='none')return;document.querySelectorAll('#mpBody .mpTick').forEach(e=>{const x=mpGet(e.dataset.id);if(x)e.textContent=mpHms(mpTwSec(x));});document.querySelectorAll('#mpBody .mpTickV').forEach(e=>{const x=mpGet(e.dataset.id);if(x)e.textContent=mpM(mpTwVal(x));});const tt=document.querySelector('#mpBody .mpTickT');if(tt){const t0=mpDay(Date.now());tt.textContent=mpHm(mpK('time').filter(x=>{const s=mpTs((x.data||{}).start);return s>=t0&&s<t0+864e5;}).reduce((a,x)=>a+mpTwSec(x),0));}}catch(e){}},1000);
 /* ===== MY PROJECTS: ROUTES v167 ===== */
 
 
@@ -315,9 +321,6 @@ const MP_MODES=[['DRIVING','Car'],['WALKING','Walking'],['TRANSIT','Public trans
 const MP_FIN=[['fuel','Fuel'],['tolls','Tolls'],['parking','Parking'],['fare','Public transport fare'],['uber','Uber / taxi'],['other','Other travel cost']];
 var mpRtP='',mpRtView='',mpRtCache={},mpRtLast=null,mpRtMsg='';
 const mpGeoC={};
-(function(){try{const st=document.createElement('style');st.textContent='#mpBody .mpMap{height:260px;border-radius:14px;overflow:hidden;margin-top:0.6rem;background:#EFE8DC;} .pac-container{z-index:3000!important;} #mpBody a.btn{display:inline-flex;align-items:center;}';document.head.appendChild(st);}catch(e){}})();
-
-(function(){try{const st=document.createElement('style');st.id='mpCss';st.textContent='#mpBody .mpC{background:#fff;border-radius:18px;box-shadow:0 6px 22px rgba(26,26,26,0.05);padding:0.8rem 0.9rem;} #mpBody .mpG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.5rem;} #mpBody .mpF{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(26,26,26,0.08);padding:1rem;margin:0.4rem 0;} #mpBody .mpFT{font-size:0.62rem;letter-spacing:0.18em;color:#8a6a3d;margin-bottom:0.3rem;} #mpBody .mpIn{width:100%;box-sizing:border-box;padding:0.6rem 0.75rem;border:1px solid #EDE6DA;border-radius:12px;background:#FAF8F5;font-family:inherit;font-size:0.86rem;color:#1a1a1a;margin:0.15rem 0 0.3rem;} #mpBody .mpRow{display:flex;gap:0.5rem;flex-wrap:wrap;} #mpBody .mpRow > div{flex:1;min-width:130px;} #mpBody .mpAct{display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.6rem;} #mpBody .mpAct .btn{width:auto;margin:0;} #mpBody .btn{border-radius:999px!important;} #mpBody .mpGhost{background:transparent!important;color:#8a6a3d!important;border:1px solid #D4A574!important;} #mpBody .mpTab{font-family:inherit;font-size:0.6rem;letter-spacing:0.14em;padding:0.42rem 0.8rem;border-radius:999px;border:1px solid #D9D3C7;background:#fff;color:#6b6b6b;cursor:pointer;} #mpBody .mpTab.on{background:#1A1A1A;color:#D4A574;border-color:#1A1A1A;} #mpBody .mpLink{color:#8a6a3d;font-size:0.7rem;text-underline-offset:3px;}';document.head.appendChild(st);}catch(e){}})();
 /* ===== MY HOME (client only) v170 ===== */
 
 
@@ -523,16 +526,11 @@ try{const _mpP193=mpPaint;mpPaint=function(){const r=_mpP193.apply(this,argument
 
 let mpShares=[];
 const MP_SHARE_BASE='https://app.pallifestyle.com.au/';
-mpWa=function(pid){const pa=mpGet(pid);const raw=((pa&&pa.data)||{}).phone||'';if(!mpPhone(raw)){alert('Please add a mobile number for this partner first.');return;}mpWaOpen(raw,mpInviteText(pid));};
 try{const _it194=mpInviteText;mpInviteText=function(pid){let t=_it194.apply(this,arguments);const s=mpShareOf(pid);if(s)t+='\n\nSee the details and confirm here: '+mpShareUrl(s);return t;};}catch(e){}
-try{const _ml194=mpLoad;mpLoad=async function(){const r=await _ml194.apply(this,arguments);mpSharesLoad();return r;};}catch(e){}
 /* owner: the partner's answer on each split cost */
 try{const _sl195=mpSplitLine;mpSplitLine=function(c){let h=_sl195.apply(this,arguments);try{const sp=(c.data||{}).split;if(h&&sp&&sp.answer){const nm=(mpPartnerName(sp.pid)||'Partner').split(' ')[0];const tag=sp.answer==='Accepted'?' · <b style="color:#2E7D32;">'+mpE(nm)+' accepted &#10003;</b>':' · <b style="color:#c0392b;">'+mpE(nm)+' declined</b>';h=h.replace('</span><span style="white-space:nowrap;">',tag+'</span><span style="white-space:nowrap;">');}}catch(e){}return h;};}catch(e){}
 /* owner: share my live location on a route with a partner */
 let mpLiveW=null,mpLiveR='',mpLiveAt=0,mpLiveLast=null;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mpLiveW!==null&&mpLiveLast)mpLiveSend(mpLiveLast,true);});
-let psTok='',psData=null,psLiveT=null,psMapO=null;
-(function(){try{const t=new URLSearchParams(location.search).get('share');if(t&&/^[a-f0-9]{16,64}$/i.test(t)){const go=()=>psOpen(t);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}}catch(e){}})();
 /* ===== v197 Session: answers to an old login never log out the new one; RELOAD works; no banner on the login screen ===== */
 
 
@@ -552,39 +550,7 @@ let ivData=null,ivLoading=false,ivForm=null,ivDraft=null,ivErr='';
 let ivForm2=null;
 /* PDF */
 let ivJsPdfP=null;
-(function(){try{const t=new URLSearchParams(location.search).get('inv');if(t&&/^[a-f0-9]{16,64}$/i.test(t)){const go=()=>ivPublic(t);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}}catch(e){}})();
 /* ===== v199 My Home: shared shopping list (link), receipts read by AI, who bought, optional split ===== */
 
 
 let hsLinkTok=null,hsLinkLoading=false;
-try{const _ml199=mhList;mhList=function(){return hsShareCard()+_ml199.apply(this,arguments);};}catch(e){}
-let hsSplitOpen={};
-/* the public page */
-let hsTok='',hsData=null,hsName='';
-(function(){try{const t=new URLSearchParams(location.search).get('home');if(t&&/^[a-f0-9]{16,64}$/i.test(t)){const go=()=>hsOpenPage(t);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();}}catch(e){}})();
-/* ===== v200 My Home: one link per person, receipt compared with the list (AI), LAST SHOP, Purchase layout, duplicate warning ===== */
-
-
-let hsLinks=null,hsAddOpen=false;
-hsLinkLoad=async function(){if(hsLinkLoading)return;hsLinkLoading=true;const j=await psCall({action:'projShareHomeLink'});hsLinkLoading=false;hsLinks=(j&&j.success)?(j.links||[]):(hsLinks||[]);try{mhPaint();}catch(e){}};
-hsShareCard=function(){if(hsLinks===null){if(!hsLinkLoading)setTimeout(()=>hsLinkLoad(),0);return '';}
- const bal=hsBalances();const bk=Object.keys(bal).filter(k=>Math.abs(bal[k])>=0.01);const named=hsLinks.filter(l=>l.name),old=hsLinks.filter(l=>!l.name);
- let h='<div class="mpC" style="margin-top:0.8rem;"><div style="font-size:0.6rem;letter-spacing:0.16em;color:#8a6a3d;">SHARE THIS LIST</div>';
- if(!named.length&&!hsAddOpen)h+='<div style="font-size:0.72rem;color:#8a8a8a;margin-top:0.25rem;">Add a person and they get their own link. They can add items, tick what they bought and upload the receipt. They only see receipts they bought or that were split with them. No account needed.</div>';
- if(named.length)h+=named.map(l=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:0.4rem;padding:0.45rem 0;border-top:1px solid #F1ECE3;font-size:0.8rem;"><b>'+mpE(l.name)+'</b><span style="display:flex;gap:0.6rem;font-size:0.7rem;"><a href="#" class="mpLink" onclick="hsSendTo(&#39;'+l.token+'&#39;);return false;">SEND</a><a href="#" class="mpLink" onclick="hsCopyTo(&#39;'+l.token+'&#39;);return false;">COPY</a><a href="#" class="mpLink" style="color:#c0392b;" onclick="hsStopTo(&#39;'+l.token+'&#39;);return false;">STOP</a></span></div>').join('');
- if(hsAddOpen)h+='<div class="mpF" style="margin-top:0.5rem;"><div class="mpRow"><div>'+mpLab('NAME')+'<input id="hsPName" class="mpIn" placeholder="e.g. Melissa"></div><div>'+mpLab('MOBILE (OPTIONAL)')+'<input id="hsPPhone" class="mpIn" type="tel" placeholder="04xx xxx xxx"></div></div><div class="mpAct"><button type="button" id="hsPBtn" class="btn btn-sm" onclick="hsPersonAdd()">CREATE LINK</button><button type="button" class="btn btn-sm mpGhost" onclick="hsAddOpen=false;mhPaint()">CANCEL</button></div></div>';
- else h+='<button type="button" class="btn btn-sm" style="width:auto;margin:0.5rem 0 0;" onclick="hsAddOpen=true;mhPaint();setTimeout(()=>{const i=document.getElementById(&#39;hsPName&#39;);if(i)i.focus();},50)">+ ADD A PERSON</button>';
- if(old.length)h+='<div style="margin-top:0.6rem;padding:0.45rem 0.55rem;background:#FBF4E8;border:1px solid #F1E2C6;font-size:0.7rem;color:#6b6b6b;">You still have an older link where the person types their name. Anyone with it can use any name. We recommend stopping it and adding each person by name. <a href="#" class="mpLink" style="color:#c0392b;" onclick="hsStopTo(&#39;'+old[0].token+'&#39;);return false;">STOP OLD LINK</a></div>';
- if(bk.length)h+='<div style="font-size:0.6rem;letter-spacing:0.16em;color:#8a6a3d;margin-top:0.7rem;">BALANCES</div>'+bk.map(k=>'<div style="display:flex;justify-content:space-between;font-size:0.78rem;padding:0.25rem 0;border-top:1px solid #F1ECE3;"><span>'+(bal[k]>0?mpE(k)+' owes you':'You owe '+mpE(k))+'</span><b style="color:'+(bal[k]>0?'#C98A00':'#c0392b')+';">'+mpM(Math.abs(bal[k]))+'</b></div>').join('');
- return h+'</div>';};
-try{const _hn200=hsNames;hsNames=function(){const S=new Set(_hn200());(hsLinks||[]).forEach(l=>{if(l.name)S.add(l.name);});return [...S].sort();};}catch(e){}
-try{const _ml200=mhList;mhList=function(){const h=_ml200.apply(this,arguments);return hsLastShop()+h;};}catch(e){}
-/* receipt rows: second line with who bought, split and list match */
-hsRcLine=function(r){const d=r.data||{};const a=hsShare(d);let t='<br>Bought by <b>'+(d.by?mpE(d.by):'you')+'</b>';
- if(a){const p=d.split.with;t+=d.split.settled?' · <span style="color:#2E7D32;">&#10003; split paid</span>':' · <span style="color:#C98A00;">split: '+(d.by?'you owe '+mpE(p)+' '+mpM(a):mpE(p)+' owes you '+mpM(a))+'</span>';}else t+=' · no split';
- const c=d.listCheck;if(c&&c.open)t+=' · list '+(c.got||[]).length+' of '+c.open+' ('+hsPct(c)+'%)';return t;};
-let hsMatchBusy={};
-try{const _rb200=hsRcBox;hsRcBox=function(r){const d=r.data||{};let h='';
- if(d.listCheck&&(d.listCheck.open||(d.listCheck.extra||[]).length))h='<div style="margin-top:0.5rem;padding:0.45rem 0.55rem;background:#fff;border:1px solid #F1ECE3;font-size:0.72rem;"><div style="font-size:0.58rem;letter-spacing:0.14em;color:#8a6a3d;margin-bottom:0.2rem;">SHOPPING LIST CHECK</div>'+hsCheckRows(d.listCheck,mpE)+'</div>';
- else if(!d.eventId&&!d.moveId&&mhK('item').some(i=>!(i.data||{}).done))h='<div style="margin-top:0.5rem;font-size:0.72rem;">'+(hsMatchBusy[r.id]?'<span style="color:#8a8a8a;">Comparing with your shopping list...</span>':'<a href="#" class="mpLink" onclick="hsMatchOwner(&#39;'+r.id+'&#39;);return false;">Compare with my shopping list</a>')+'</div>';
- return h+_rb200(r);};}catch(e){}

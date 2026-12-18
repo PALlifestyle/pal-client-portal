@@ -1,6 +1,4 @@
-/* PAL app · 25-setup.js · setup code that runs at load, in the original order
-   Sections: v254 PORTUGUESE: translates what is on screen; the code keep ... v328 MY WEEK in My Profile (owner and staff): personal to do
-   Part of the former js/part02.js; load order matters (see index.html). */
+/* PAL app · setup 5 of 5: runs when the app opens, in this exact order (setup/1 to setup/5) */
 
 /* ===== v254 PORTUGUESE: translates what is on screen; the code keeps reading the English text ===== */
 
@@ -145,14 +143,6 @@ try{const _pk=spPick;spPick=function(){const r=_pk.apply(this,arguments);try{con
 try{const _pv=spPriv;spPriv=function(){const r=_pv.apply(this,arguments);try{const o=document.getElementById('spPriv');const bio=o&&o.querySelector('#spBioRow');if(bio&&!o.querySelector('.lcLink'))bio.insertAdjacentHTML('beforebegin',lcLinkHtml());}catch(e){}return r;};}catch(e){}
 try{const _ls=lcSave;lcSave=function(){const r=_ls.apply(this,arguments);try{document.querySelectorAll('.lcLink').forEach(x=>x.outerHTML=lcLinkHtml());}catch(e){}return r;};}catch(e){}
 try{Object.assign(LC_PT,{'language and region':'IDIOMA E REGIÃO'});}catch(e){}
-/* ===== v263 MY PROJECTS: CALENDAR (projects by colour, partners' initials) and WORK GOALS per project ===== */
-
-
-
-var pcMonth='',pcSel='',pcFilt='',pcGoalForm='';
-try{const _pp=mpPartners;mpPartners=function(){if(mpTab==='calendar')return pcTab();return _pp.apply(this,arguments);};}catch(e){}
-try{const _mpp=mpPaint;mpPaint=function(){const r=_mpp.apply(this,arguments);try{const b=document.getElementById('mpBody');if(b&&mpItems&&!b.querySelector('[data-pc]')){const ov=[...b.querySelectorAll('.mpTab')].find(x=>/^OVERVIEW$/.test(x.textContent.trim()));if(ov)ov.insertAdjacentHTML('afterend','<button type="button" data-pc="1" onclick="mpTab=&#39;calendar&#39;;mpForm=null;pcGoalForm=&#39;&#39;;pcSel=&#39;&#39;;mpPaint()" class="mpTab'+(mpTab==='calendar'?' on':'')+'">CALENDAR</button>');}}catch(e){}return r;};}catch(e){}
-try{Object.assign(LC_PT,{'work goals':'METAS DE TRABALHO','set goal':'DEFINIR META','edit goal':'EDITAR META','goal (hours)':'META (HORAS)','per':'POR','week':'Semana','month':'Mês','whole project':'Projeto inteiro','no active projects.':'Nenhum projeto ativo.','with partners':'COM PARCEIROS'});}catch(e){}
 /* ===== v264 MY PROJECTS · TIME: new layout (running timer on top, week summary, compact list, needs a look) ===== */
 
 
@@ -179,32 +169,6 @@ mpTime=function(){const P=mpK('project');const run=mpTwRun();let h='';if(mpFixT)
  if(!L.length&&sec===0&&!bad.length)h+='<div class="mpC" style="margin-top:0.6rem;font-size:0.78rem;color:#8a8a8a;">Nothing here yet. Start the timer or add time by hand.</div>';
  if(bad.length)h+='<div class="mpC" style="margin-top:0.6rem;border:1px solid #F2C9B8;"><div style="font-size:0.6rem;letter-spacing:0.16em;color:#c0392b;">NEEDS A LOOK · '+bad.length+'</div>'+bad.sort((m,n)=>mpTs((n.data||{}).start)-mpTs((m.data||{}).start)).map(x=>{const p=mpGet(x.projectId);const s=mpTwSec(x);const long=s>MP_LONG;return '<div style="display:flex;align-items:center;gap:0.6rem;padding:0.55rem 0;border-top:1px solid #F1ECE3;font-size:0.78rem;"><span style="width:4px;align-self:stretch;border-radius:3px;background:'+pcCol(x.projectId)+';"></span><div style="flex:1;min-width:0;"><b>'+mpE(((p&&p.data)||{}).name||'Project')+'</b> · '+mpDmy(mpIso(new Date(mpTs(x.data.start))))+'<div style="font-size:0.68rem;color:#c0392b;">'+(long?'&#9888;&#65039; '+mpHm(s)+': timer left on?':mpHm(s)+': nothing recorded')+'</div></div>'+(long?'<button type="button" class="btn btn-sm mpGhost" style="width:auto;margin:0;" onclick="mpFixT=&#39;'+x.id+'&#39;;mpPaint();window.scrollTo(0,0);">FIX</button>':'<button type="button" class="btn btn-sm mpGhost" style="width:auto;margin:0;" onclick="mpDel(&#39;'+x.id+'&#39;,&#39;time record&#39;)">REMOVE</button>')+'</div>';}).join('')+'</div>';
  return h;};
-try{Object.assign(LC_PT,{'timer running':'CRONÔMETRO LIGADO','paused':'PAUSADO','resume':'CONTINUAR','finish':'FINALIZAR','pause':'PAUSAR','this week':'ESTA SEMANA','last week':'SEMANA PASSADA','all':'TUDO','all time':'TODO O PERÍODO','+ add time by hand':'+ Adicionar horas manualmente','change the time':'Mudar o horário','needs a look':'PRECISA DE ATENÇÃO','no time recorded in this period.':'Nenhuma hora registrada neste período.','nothing here yet. start the timer or add time by hand.':'Nada aqui ainda. Ligue o cronômetro ou adicione as horas manualmente.','all projects':'Todos os projetos','just me':'Só eu'});}catch(e){}
-/* ===== v265 MY PROJECTS · MY WEEK: weekly plan with goals (work, travel, meal prep, exercise, rest, social) ===== */
-
-
-
-
-const MW_CATS=[['work','Work','&#128188;','#3D8BAF','#EAF3F8'],['travel','Travel','&#128663;','#F2A65A','#FDF1E6'],['meal','Meal prep','&#129367;','#81B29A','#EDF5F0'],['exercise','Exercise','&#127939;','#E07A5F','#FBEDE8'],['rest','Rest','&#128715;&#65039;','#9C6ADE','#F2ECFB'],['social','Social','&#129346;','#5C6BC0','#ECEEF8']];
-const MW_DEF={work:30,travel:6,meal:4,exercise:3,exSessions:3,rest:14,social:6};
-var mwRaw=false,mwForm='',mwOpenWork=false,mwWeek=0;
-/* life logs are time records with data.life; they stay out of TIME, CALENDAR and project totals */
-try{const _mk2=mpK;mpK=function(k){const L=_mk2.apply(this,arguments);return (k==='time'&&!mwRaw)?L.filter(x=>!(x.data||{}).life):L;};}catch(e){}
-try{const _pp2=mpPartners;mpPartners=function(){if(mpTab==='week')return mwTab();return _pp2.apply(this,arguments);};}catch(e){}
-try{const _mpp2=mpPaint;mpPaint=function(){const r=_mpp2.apply(this,arguments);try{const b=document.getElementById('mpBody');if(b&&mpItems&&!b.querySelector('[data-mw]')){const cal=b.querySelector('[data-pc]');if(cal)cal.insertAdjacentHTML('afterend','<button type="button" data-mw="1" onclick="mpTab=&#39;week&#39;;mpForm=null;mwForm=&#39;&#39;;mpPaint()" class="mpTab'+(mpTab==='week'?' on':'')+'">MY WEEK</button>');}}catch(e){}return r;};}catch(e){}
-try{Object.assign(LC_PT,{'my week':'MINHA SEMANA','this week':'ESTA SEMANA','past week':'Semana passada','next week':'Próxima semana','goals':'METAS','work':'Trabalho','travel':'Deslocamento','meal prep':'Preparo de refeições','exercise':'Exercício','rest':'Descanso','social':'Socializar','+ log time':'+ REGISTRAR TEMPO','edit goals':'EDITAR METAS','log time':'REGISTRAR TEMPO','what':'O QUÊ','day':'DIA','how long':'QUANTO TEMPO','note (optional)':'OBSERVAÇÃO (OPCIONAL)','goals per week (hours)':'METAS POR SEMANA (HORAS)','day by day':'DIA A DIA','achievable goals for next week':'METAS POSSÍVEIS PARA A PRÓXIMA SEMANA','use these goals':'USAR ESTAS METAS','logged this week':'REGISTRADO ESTA SEMANA','see projects':'ver projetos','hide projects':'esconder projetos','work comes from your timer and travel from your routes.':'O trabalho vem do seu cronômetro e o deslocamento das suas rotas.'});}catch(e){}
-/* ===== v266 MY PROJECTS: TO DO (colourful kanban of project steps) and GANTT ===== */
-
-
-
-
-try{if(MP_SST.indexOf('Skip')<0)MP_SST.splice(3,0,'Skip');}catch(e){}
-try{mpProg=function(p){const st=mpK('step').filter(s=>s.projectId===p.id&&(s.data||{}).status!=='Skip');if(!st.length)return mpProjStatus(p)==='Done'?100:0;return Math.round(st.filter(s=>(s.data||{}).status==='Done').length/st.length*100);};}catch(e){}
-const KB_COLS=[['To do','TO DO','#FF4444'],['In progress','ONGOING','#2196F3'],['Waiting','WAITING','#FF9800'],['Skip','SKIP','#9C27B0'],['Done','DONE','#4CAF50']];
-var kbProj='',kbSel='',kbForm=false,gtProj='',gtZoom='week';
-try{const _pp3=mpPartners;mpPartners=function(){if(mpTab==='todo')return kbTab();if(mpTab==='gantt')return gtTab();return _pp3.apply(this,arguments);};}catch(e){}
-try{const _mpp3=mpPaint;mpPaint=function(){const r=_mpp3.apply(this,arguments);try{const b=document.getElementById('mpBody');if(b&&mpItems&&!b.querySelector('[data-kb]')){const pr=[...b.querySelectorAll('.mpTab')].find(x=>/^PROJECTS$/.test(x.textContent.trim()));if(pr)pr.insertAdjacentHTML('afterend','<button type="button" data-kb="1" onclick="mpTab=&#39;todo&#39;;mpForm=null;kbSel=&#39;&#39;;mpPaint()" class="mpTab'+(mpTab==='todo'?' on':'')+'">TO DO</button><button type="button" data-kb="2" onclick="mpTab=&#39;gantt&#39;;mpForm=null;mpPaint()" class="mpTab'+(mpTab==='gantt'?' on':'')+'">GANTT</button>');}}catch(e){}return r;};}catch(e){}
-try{Object.assign(LC_PT,{'to do':'A FAZER','ongoing':'EM ANDAMENTO','waiting':'AGUARDANDO','skip':'PULAR','done':'FEITO','+ add a task':'+ ADICIONAR TAREFA','new task':'NOVA TAREFA','task *':'TAREFA *','project *':'PROJETO *','due':'PRAZO','empty':'Vazio','weeks':'SEMANAS','months':'MESES','late steps':'ETAPAS ATRASADAS','gantt':'GANTT','tap a card to move it. these are the steps of your projects, private to you.':'Toque num cartão para mover. São as etapas dos seus projetos, só você vê.'});}catch(e){}
 /* ===== v267 Action Plan: MY ACTIONS hidden for clients (their own to do lives in MY PROJECTS, private). PAL ACTIONS stay. Nothing deleted. ===== */
 
 apHideMine();
@@ -216,7 +180,6 @@ try{const _rts=renderTaskSummary;renderTaskSummary=function(tasks){try{tasks=(ta
 var rdPer='3m';
 const RD_MODE={DRIVING:['Car','&#128663;','#3D8BAF'],TRANSIT:['Public transport','&#128646;','#9C6ADE'],WALKING:['Walking','&#128694;','#81B29A'],BICYCLING:['Bike','&#128690;','#F2A65A']};
 try{const _rt=mpRoutes;mpRoutes=function(){let h=_rt.apply(this,arguments);try{const a=h.indexOf(mpSec('SUMMARY')),b=h.indexOf(mpSec('ROUTES'));if(a>=0&&b>a){let R=mpK('route');if(mpRtP)R=R.filter(x=>mpRtPid(x)===mpRtP);h=h.slice(0,a)+rdDash(R)+h.slice(b);}}catch(e){}return h;};}catch(e){}
-try{Object.assign(LC_PT,{'km travelled':'KM PERCORRIDOS','destinations':'DESTINOS','hours on the road':'HORAS NA ESTRADA','travel costs':'CUSTOS DE DESLOCAMENTO','by vehicle':'POR VEÍCULO','km month by month':'KM MÊS A MÊS','top destinations':'DESTINOS MAIS FREQUENTES','car':'Carro','public transport':'Transporte público','walking':'A pé','bike':'Bicicleta','finish a route to see it here.':'Finalize uma rota para ver aqui.'});}catch(e){}
 /* ===== v270 colour on every summary card (.mpG) in the private space: tinted backgrounds, colour bar, icon ===== */
 
 
@@ -254,20 +217,6 @@ mqPetsTab=function(){const P=mqPets();let h='<div style="margin-top:0.8rem;">'+(
  if(!P.length)return h;
  return h+P.map(p=>mqForm==='pedit:'+p.id?'<div style="margin-top:0.6rem;">'+mqPetForm(p.id)+'</div>':pfxCard(p)).join('');};
 try{Object.assign(LC_PT,{'EDIT PROFILE':'EDITAR PERFIL','SHARE CARD':'COMPARTILHAR CARTÃO','ABOUT ME':'SOBRE MIM','IDENTIFICATION':'IDENTIFICAÇÃO','HEALTH AND DIET':'SAÚDE E ALIMENTAÇÃO','VET AND INSURANCE':'VETERINÁRIO E SEGURO','ROUTINE':'ROTINA','BIO':'BIO','PERSONALITY (SEPARATE WITH COMMAS)':'PERSONALIDADE (SEPARE POR VÍRGULAS)','COUNCIL REGISTRATION':'REGISTRO NO MUNICÍPIO','Council registration':'Registro no município','ALLERGIES':'ALERGIAS','Allergies':'Alergias','FOOD':'ALIMENTAÇÃO','Food':'Alimentação','MEDICATION':'MEDICAÇÃO','Medication':'Medicação','WALKS':'PASSEIOS','Walks':'Passeios','LIKES':'GOSTA DE','Likes':'Gosta de','DISLIKES':'NÃO GOSTA DE','Dislikes':'Não gosta de','Microchip':'Microchip','Birthday':'Aniversário','Gotcha day':'Dia da adoção','Desexed':'Castrado','Weight':'Peso','Insurance':'Seguro','Policy':'Apólice','See chart in HEALTH →':'Ver gráfico em HEALTH →','Not added yet. Tap EDIT PROFILE.':'Ainda não preenchido. Toque em EDITAR PERFIL.','📞 CALL':'📞 LIGAR'});}catch(e){}
-/* ===== v273 MY PROJECTS · TIME interactive: ring timer, project chips, avg per day, alone vs with partners, by project ===== */
-
-
-
-
-var tm3Step=false,tm3Day=null;
-try{const _mt264=mpTime;mpTime=function(){let h=_mt264.apply(this,arguments);try{
- const [a,z]=tmBounds(tmRange);const W=mpK('time').filter(x=>{const d=x.data||{};const s=mpTs(d.start);return d.end&&s>=a&&s<z&&(!tmProj||x.projectId===tmProj)&&mpTwSec(x)<=MP_LONG&&mpTwSec(x)>=60;});
- const run=mpTwRun();const top=(mpFixT?mpFixForm():'')+run.map((x,i)=>tm3Run(x,i===0)).join('')+(mpForm==='twman'?'<div style="margin-top:0.6rem;">'+mpTwManualForm()+'</div>':(run.length?'':tm3Start()))+tm3Summary(W,a,z)+tm3ByProj(W);
- const i=h.indexOf('<button type="button" class="mpTab'+(tmRange==='week'?' on':'')+'" style="margin:0;" onclick="tmRange=&#39;week&#39;');
- if(i<0)return h;const j=h.lastIndexOf('<div',i);return top+'<div style="margin-top:0.4rem;"></div>'+h.slice(j);}catch(e){return h;}};}catch(e){}
-setInterval(()=>{try{document.querySelectorAll('#mpBody .tm3Ring').forEach(e=>{const r=tm3Ring();e.style.background='conic-gradient(#D4A574 0 '+r.pc+'%,#333 '+r.pc+'% 100%)';const l=e.querySelector('.tm3RingL');if(l)l.textContent=r.lab;});}catch(e){}},5000);
-try{Object.assign(LC_PT,{'RUNNING NOW':'RODANDO AGORA','STOP':'PARAR','Tap a project to switch':'Toque num projeto para trocar','Tap a project to start':'Toque num projeto para começar','Start on a specific step':'Começar numa etapa específica','Hide step options':'Esconder etapas','AVG PER DAY':'MÉDIA POR DIA','DAYS WORKED':'DIAS TRABALHADOS','ALONE VS WITH PARTNERS':'SOZINHA VS COM PARCEIROS','BY PROJECT':'POR PROJETO','Tap a day to see what you did':'Toque num dia para ver o que você fez','Nothing recorded on this day.':'Nada registrado neste dia.'});}catch(e){}
-try{Object.keys(LC_PT).forEach(k=>{const l=k.replace(/\s+/g,' ').trim().toLowerCase();if(l!==k&&LC_PT[l]==null)LC_PT[l]=LC_PT[k];});}catch(e){}
 /* ===== v275 My Home SHOPPING LIST reorganised: my lists (just me), shared lists, shopping done (by me / by others) with receipt status ===== */
 
 

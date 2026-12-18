@@ -5,7 +5,7 @@
 /* ===== v333 SPEED stage 3: background routines pause while the app is not on screen (battery); everything runs again as soon as it is ===== */
 (function(){try{if(window.__palSI)return;const SI=window.setInterval.bind(window);window.__palSI=1;window.setInterval=function(fn,ms){const a=Array.prototype.slice.call(arguments,2);if(typeof fn!=='function')return SI.apply(window,arguments);return SI(function(){if(document.hidden)return;return fn.apply(this,a);},ms);};}catch(e){}})();
 </script>
-<script src="js/part01.js?v=357"></script>
+<script src="js/part01.js?v=358"></script>
 
   <meta charset="UTF-8">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex">
@@ -19,7 +19,7 @@
   <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js" defer></script>
   <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyD4gqng3QB9QSD7UoKXkOZ-rdYbXJuUAOQ&libraries=places" defer></script>
-<link rel="stylesheet" href="css/app.css?v=357">
+<link rel="stylesheet" href="css/app.css?v=358">
 <script>document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const src=im.getAttribute('src')||'';const m=src.match(/drive[.]google[.]com[/]thumbnail[?]id=([A-Za-z0-9_-]+)(?:&sz=w([0-9]+))?/);if(m&&!im.dataset.fb){im.dataset.fb='1';im.src='https://lh3.googleusercontent.com/d/'+m[1]+'=w'+(m[2]||'200');return;}if(im.dataset.fb==='1'){im.dataset.fb='2';im.style.visibility='hidden';}},true);</script><link rel="preconnect" href="https://script.google.com" crossorigin><link rel="preconnect" href="https://script.googleusercontent.com" crossorigin><link rel="dns-prefetch" href="https://lh3.googleusercontent.com"><style>.msg-text{white-space:pre-line;}</style></head>
 <body>
 
@@ -801,16 +801,16 @@
 <input type="file" id="staffPhotoInput" accept="image/*" style="display:none"
        onchange="handleStaffPhotoUpload(event)">
 
-<script src="js/app/00-vars.js?v=357"></script><script src="js/app/11-functions.js?v=357"></script><script src="js/app/12-functions.js?v=357"></script><script src="js/app/13-functions.js?v=357"></script><script src="js/app/14-functions.js?v=357"></script><script src="js/app/15-functions.js?v=357"></script><script src="js/app/21-setup.js?v=357"></script><script src="js/app/22-setup.js?v=357"></script><script src="js/app/23-setup.js?v=357"></script><script src="js/app/24-setup.js?v=357"></script><script src="js/app/25-setup.js?v=357"></script>
+<script src="js/app/vars.js?v=358"></script><script src="js/app/core/functions-1.js?v=358"></script><script src="js/app/core/functions-2.js?v=358"></script><script src="js/app/core/functions-3.js?v=358"></script><script src="js/app/client/functions-1.js?v=358"></script><script src="js/app/staff/functions-1.js?v=358"></script><script src="js/app/stock/functions-1.js?v=358"></script><script src="js/app/private/functions-1.js?v=358"></script><script src="js/app/private/functions-2.js?v=358"></script><script src="js/app/setup/1.js?v=358"></script><script src="js/app/setup/2.js?v=358"></script><script src="js/app/setup/3.js?v=358"></script><script src="js/app/setup/4.js?v=358"></script><script src="js/app/setup/5.js?v=358"></script>
 
-<script src="js/part03.js?v=357"></script>
+<script src="js/part03.js?v=358"></script>
 
-<script src="js/part04.js?v=357"></script>
-<script src="js/part05.js?v=357"></script>
+<script src="js/part04.js?v=358"></script>
+<script src="js/part05.js?v=358"></script>
 
-<script src="js/part06.js?v=357"></script>
+<script src="js/part06.js?v=358"></script>
 
-<script src="js/part07.js?v=357"></script>
+<script src="js/part07.js?v=358"></script>
 <style id="msgFix342">
 /* v342 message box always reachable: the write box stays at the bottom of the screen, also when profile cards sit above the messages */
 #clientDetailView #detailMessages#detailMessages{height:auto!important;min-height:0!important;}
@@ -819,14 +819,14 @@
 #clientDetailView #detailMessages,#tabMessages#tabMessages{padding-bottom:90px!important;}
 </style>
 
-<script src="js/part08.js?v=357"></script>
+<script src="js/part08.js?v=358"></script>
 
 <script>
 /* ===== v344 Online services: no arrival email to the client at START (the client follows it live in the app); on-site check-in email unchanged ===== */
 try{const _vm344=visitMail;visitMail=function(cid,ev,job,label,mins){try{if(ev==='in'){let m='';const j=(typeof staffReqCache!=='undefined')&&staffReqCache[job];if(j&&j.mode)m=j.mode;if(!m&&typeof calAllAppts!=='undefined'&&Array.isArray(calAllAppts)){for(const a of calAllAppts){try{const c=calJobOf(a);if(c.jobId===job&&c.mode){m=c.mode;break;}}catch(x){}}}if(/online/i.test(String(m)))return;}}catch(e){}return _vm344.apply(this,arguments);};}catch(e){}
 </script>
 
-<script src="js/part09.js?v=357"></script>
+<script src="js/part09.js?v=358"></script>
 
 <script>
 /* ===== v346 Team greeting keeps your name: if the page opened before your name loaded (fast open), the name is filled in as soon as it arrives ===== */
@@ -839,9 +839,9 @@ const PRIV_MEDIA=/^(Home receipt|Receipt C\d+|Pet C\d+|Pet care photo|Pet photo|
 function privMediaRow(r){try{const cap=String((r&&r.c&&r.c[2]&&r.c[2].v)||'').trim();return PRIV_MEDIA.test(cap);}catch(e){return false;}}
 try{const _fs347=fetchSheet;fetchSheet=async function(name){const rows=await _fs347.apply(this,arguments);try{if(String(name)==='Media'&&Array.isArray(rows))return rows.filter(r=>!privMediaRow(r));}catch(e){}return rows;};}catch(e){}
 </script>
-<script src="js/part10.js?v=357"></script>
-<script src="js/part11.js?v=357"></script>
-<script src="js/part12.js?v=357"></script>
-<script src="js/part13.js?v=357"></script>
+<script src="js/part10.js?v=358"></script>
+<script src="js/part11.js?v=358"></script><script src="js/staff-profile.js?v=358"></script>
+
+
 </body>
 </html>

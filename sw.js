@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pal-cache-v6';
+const CACHE_NAME = 'pal-cache-v7';
 const ASSETS = [
   '/',
   '/index.html',
